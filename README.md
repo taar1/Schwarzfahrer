@@ -25,7 +25,8 @@ Zusätzlich sollen verschiedene Metriken berechnet werden:
 
 ## Datasets
 
-- Schwarzfahrerdaten von PostAuto (eigener Datensatz)
+- Schwarzfahrerdaten aller Schweizer Verkehrsunternehmen (eigener Datensatz, nicht öffentlich)
+- Liste der Transportunternehmen mit Code und Kürzel (vom Datenlieferanten, direkt in Notebook 1 übernommen)
 - [Haltestelle / Haltekante](https://opendata.swiss/en/dataset/haltestelle-haltekante)
 - [Fahrplan 2026 (GTFS)](https://ckan.opendata.swiss/de/dataset/fahrplan-2026-gtfs2020/resource/78c47ea6-2da7-4be2-9f7c-8409db436e81)
 
@@ -37,14 +38,27 @@ Die PostAuto-Rohdaten gehören nur ins Repository, wenn sie anonymisiert sind un
 
 ## Daten lokal bereitstellen
 
-Die Kontrolldaten (`ASP_202509.XLSX`) enthalten Geburtsdaten und sind deshalb **nicht im Repository**. Wer das Notebook ausführen will, legt die Datei selbst unter `data/raw/ASP_202509.XLSX` ab. Ohne sie bricht das Notebook mit einer Fehlermeldung ab.
+Die Kontrolldaten (44 Excel-Dateien von Januar 2023 bis Oktober 2026) enthalten Geburtsdaten und sind deshalb **nicht im Repository**. Sie werden separat als `schwarzfahrerdaten_complete.zip` abgegeben.
+
+Das Zip direkt in den Ordner `data/raw/` entpacken. Danach muss es so aussehen:
+
+```
+data/raw/schwarzfahrerdaten/2023/ASP_062023.XLSX
+data/raw/schwarzfahrerdaten/2024/...
+data/raw/schwarzfahrerdaten/2025/...
+data/raw/schwarzfahrerdaten/2026/...
+```
+
+Achtung: Windows schlägt beim "Alle extrahieren" einen zusätzlichen Unterordner `schwarzfahrerdaten_complete` vor. Diesen im Pfad entfernen, damit nur `data\raw` übrig bleibt. Fehlt der Ordner `schwarzfahrerdaten`, bricht Notebook 1 mit einer Fehlermeldung ab.
+
+Das erste Einlesen dauert rund 5 Minuten. Notebook 1 speichert danach eine Zwischendatei `data/processed/controls_raw.csv` und liest beim nächsten Mal nur noch diese. Kommen neue Excel-Dateien dazu, diese Zwischendatei löschen.
 
 Die Haltestellendaten lädt Notebook 1 beim ersten Lauf selbst herunter und speichert sie in `data/raw/`.
 
 ## Notebooks ausführen
 
 1. `scripts\setup.ps1` ausführen (virtuelle Umgebung, Pakete, Output-Filter).
-2. Die Excel-Datei wie oben ablegen.
+2. `schwarzfahrerdaten_complete.zip` wie oben nach `data/raw/` entpacken.
 3. Die Notebooks in VS Code der Reihe nach öffnen, Kernel `.venv` wählen und "Run All":
 
 | Notebook | Inhalt |
@@ -65,6 +79,7 @@ notebooks/        die vier Notebooks
 scripts/          Setup für virtuelle Umgebung und Output-Filter
 ```
 
-## Offene Punkte
+## Codes in den Kontrolldaten
 
-- **Geschlecht (Joel):** klären, wie die Codes in der Spalte `GENDER` der Excel-Datei zu lesen sind. Die Notebooks nehmen die Norm ISO 5218 an (1 = männlich, 2 = weiblich, 3 = andere) und markieren die Werte deshalb mit "(?)". Falls das Mapping anders ist, muss `gender_labels` in `01_daten_laden.ipynb` angepasst werden.
+- **Geschlecht (`GENDER`):** 1 = Frau, 2 = Mann, 3 = andere (Angabe des Datenlieferanten).
+- **Unternehmen (`DRIVING_COMPANY`):** Code laut Liste der Transportunternehmen vom Datenlieferanten, zum Beispiel 11 = SBB, 490 = ZVV, 500 = SBB (Thun, Brig, Interlaken). Codes, die nicht in der Liste stehen, benennt Notebook 1 mit dem Kürzel aus den Haltestellendaten. 801 = PostAuto haben wir von Hand ergänzt.
