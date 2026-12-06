@@ -25,3 +25,6 @@ data/raw/haltestelle_haltekante.csv
 data/raw/schwarzfahrerdaten/
 *.xlsx
 *.XLSX
+
+# Fertige Abgabe-Dateien (werden mit scripts/abgabe.py erzeugt)
+abgabe/
